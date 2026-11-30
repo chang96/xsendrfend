@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { WebSocketContext } from "../../utils/websocket";
-import { aliasUrl } from "../../utils/ownership";
+import { aliasUrl, getOwnedAliases, switchAlias } from "../../utils/ownership";
 import { GhostButton, PrimaryButton, QRCode, RecoveryCodeBox, Sheet, Spinner, formatCode, useCopy } from "./ui";
 import { InstallSheet, useInstallState } from "../share/InstallSheet";
 import { InviteBody } from "./InviteSheet";
@@ -61,7 +61,17 @@ export default function RoomMenu({ roomName }) {
                 </button>
 
                 {menuOpen && (
-                    <div className="absolute left-0 top-7 z-40 w-44 bg-[#1E1E1F] border border-[#2b2b2b] rounded-xl shadow-2xl py-1 text-left backdrop-blur-md">
+                    <div className="absolute left-0 top-7 z-40 w-52 bg-[#1E1E1F] border border-[#2b2b2b] rounded-xl shadow-2xl py-1 text-left backdrop-blur-md">
+                        <p className="px-3 pt-1.5 pb-1 text-[9px] font-bold uppercase tracking-wider text-gray-500">Your links</p>
+                        {getOwnedAliases().sort().map((a) => (
+                            <button key={a} onClick={() => (a === alias ? setMenuOpen(false) : switchAlias(a))} aria-current={a === alias ? "true" : undefined}
+                                className="w-full flex items-center justify-between px-3 py-1.5 text-[11px] text-gray-300 hover:text-white hover:bg-[#2a2a2a] transition-colors">
+                                <span className={`truncate ${a === alias ? "text-white font-semibold" : ""}`}>@{a}</span>
+                                {a === alias && <svg className="w-3 h-3 text-[#4d63ff] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5"><path strokeLinecap="round" strokeLinejoin="round" d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+                            </button>
+                        ))}
+                        <MenuItem onClick={() => (window.location.href = "/?home=1&claim=1")}><span className="text-[#8e9bff]">+ Claim another link</span></MenuItem>
+                        <div className="border-t border-[#2b2b2b] my-1" />
                         <MenuItem onClick={() => open("pair")}>Add a device</MenuItem>
                         <MenuItem onClick={() => open("devices")}>My devices</MenuItem>
                         <MenuItem onClick={() => open("notify")}>Notifications</MenuItem>

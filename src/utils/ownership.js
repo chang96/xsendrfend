@@ -66,6 +66,14 @@ export function setLastAlias(alias) {
     try { window.localStorage.setItem(LAST_KEY, normalizeAlias(alias)); } catch (e) {}
 }
 
+// One browser can own several links: open another one (a fresh page, so the room, its apps,
+// tasks and devices are all that link's own)
+export function switchAlias(alias) {
+    alias = normalizeAlias(alias);
+    setLastAlias(alias);
+    window.location.href = "/" + alias;
+}
+
 // Guest passes only live for this tab session (lets a guest survive a refresh / reconnect)
 export function getGuestPass(alias) {
     return read(window.sessionStorage, GUEST_KEY)[normalizeAlias(alias)] || null;
